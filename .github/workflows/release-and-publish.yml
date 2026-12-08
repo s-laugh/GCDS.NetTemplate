@@ -20,11 +20,11 @@ jobs:
     steps:
       # Checkout on a branch commit to access the source code
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       # Install SDK
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
 
       - name: Restore
         run: dotnet restore ./GCDS.NetTemplate
@@ -38,7 +38,7 @@ jobs:
         run: dotnet pack ./GCDS.NetTemplate --configuration Release --no-build -p:PackageVersion=${{ github.ref_name }} --output ${{ env.NuGetDirectory }}
 
       # Uploading an artifact to the repository for access from other jobs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nuget
           if-no-files-found: error
@@ -64,13 +64,13 @@ jobs:
     steps:
       # Download the contents of the repository
       - name: Download artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: nuget
           path: ${{ env.NuGetDirectory }}
 
       - name: Setup .NET Core
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@v6
 
       # Publish the NuGet package using the dotnet utility
       - name: Publish NuGet package
