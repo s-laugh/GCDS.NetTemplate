@@ -19,7 +19,6 @@ namespace GCDS.NetTemplate.Test.CoreTests
             var configuration = Substitute.For<IConfiguration>();
 
             configuration.GetSection("TemplateSettings").Returns(section);
-            section.Bind(Arg.Do<TemplateSettings>(s => { }));
 
             var sut = new Initializer(configuration);
             var viewData = new ViewDataDictionary(new EmptyModelMetadataProvider(), new ModelStateDictionary());
