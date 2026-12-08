@@ -50,7 +50,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
-      packages: write
+      id-token: write # Required for NuGet trusted publishing (OIDC)
     # A ready artifact is required before publishing
     # The job waits for the create_nuget job to complete
     needs: create_nuget
@@ -72,10 +72,19 @@ jobs:
       - name: Setup .NET Core
         uses: actions/setup-dotnet@v6
 
+      # Exchange the GitHub OIDC token for a short-lived NuGet API key (trusted publishing)
+      - name: NuGet login
+        id: nuget_login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ secrets.NUGET_USER }} # nuget.org profile name, not email
+
       # Publish the NuGet package using the dotnet utility
       - name: Publish NuGet package
         shell: pwsh
+        env:
+          NUGET_API_KEY: ${{ steps.nuget_login.outputs.NUGET_API_KEY }}
         run: |
           foreach($file in (Get-ChildItem "${{ env.NuGetDirectory }}" -Recurse -Include *.nupkg)) {
-              dotnet nuget push $file --api-key "${{ secrets.NUGET_APIKEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+              dotnet nuget push $file --api-key "$env:NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
           }
