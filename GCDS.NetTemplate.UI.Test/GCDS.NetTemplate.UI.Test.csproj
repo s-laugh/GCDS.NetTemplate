@@ -15,6 +15,7 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Deque.AxeCore.Playwright" Version="4.14.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.34" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageReference Include="Microsoft.Playwright.Xunit" Version="1.65.2" />
     <PackageReference Include="xunit" Version="2.9.3" />
@@ -22,6 +23,12 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tests host both sanity apps in-process on a free port (see KestrelAppFactory) -->
+    <ProjectReference Include="..\GCDS.NetTemplate.MVC.Sanity\GCDS.NetTemplate.MVC.Sanity.csproj" />
+    <ProjectReference Include="..\GCDS.NetTemplate.Razor.Sanity\GCDS.NetTemplate.Razor.Sanity.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,25 +1,18 @@
-using Microsoft.Playwright;
+namespace GCDS.NetTemplate.UI.Test;
 
-namespace GCDS.NetTemplate.UI.Test
+[Collection("pw")]
+public class RazorCompatibilityTests(PlaywrightFixture fx) : PageTestBase(fx, fx.RazorBaseUrl)
 {
-    public class RazorCompatibilityTests
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Internal")]
+    [InlineData("/InternalSideNav")]
+    public async Task RazorPage_Should_Render_WithoutErrors(string path)
     {
-        private static readonly string BasePath = "http://localhost:5120/";
+        var response = await Page.GotoAsync(path);
 
-        [Theory]
-        [InlineData("")]
-        [InlineData("Internal")]
-        [InlineData("InternalSideNav")]
-        public async Task RazorPage_Should_Render_WithoutErrors(string url)
-        {
-            using var playwright = await Playwright.CreateAsync();
-            var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
-            var page = await browser.NewPageAsync();
-
-            var response = await page.GotoAsync($"{BasePath}{url}", 
-                new() { WaitUntil = WaitUntilState.NetworkIdle });
-            Assert.NotNull(response);
-            Assert.True(response.Ok, $"Failed to load {url}: {response.Status}");
-        }
+        Assert.NotNull(response);
+        Assert.True(response.Ok, $"Failed to load {path}: {response.Status}");
+        await WaitForPageReadyAsync();
     }
 }
