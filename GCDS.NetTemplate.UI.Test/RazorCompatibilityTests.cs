@@ -13,10 +13,8 @@ public class RazorCompatibilityTests(PlaywrightFixture fx) : PageTestBase(fx, fx
     [InlineData("/InternalSideNav")]
     public async Task RazorPage_Should_Render_And_Pass_Accessibility_Check(string path)
     {
-        var response = await Page.GotoAsync(path);
+        await GotoOkAsync(path);
 
-        Assert.NotNull(response);
-        Assert.True(response.Ok, $"Failed to load {path}: {response.Status}");
         await AssertAccessibleAsync();
     }
 }

@@ -28,10 +28,8 @@ public class AccessibilityTests(PlaywrightFixture fx) : PageTestBase(fx, fx.MvcB
     [MemberData(nameof(PathsAndCultures))]
     public async Task Page_Should_Pass_Accessibility_Check(string path, string culture)
     {
-        var response = await Page.GotoAsync(WithCulture(path, culture));
+        await GotoOkAsync(WithCulture(path, culture));
 
-        Assert.NotNull(response);
-        Assert.True(response.Ok, $"Failed to load {path}: {response.Status}");
         Assert.Equal(culture[..2], await Page.Locator("html").GetAttributeAsync("lang"));
         await AssertAccessibleAsync();
     }

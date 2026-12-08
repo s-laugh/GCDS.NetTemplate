@@ -23,8 +23,8 @@ public class PlaywrightFixture : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        MvcBaseUrl = _mvcApp.BaseAddress;
-        RazorBaseUrl = _razorApp.BaseAddress;
+        MvcBaseUrl = _mvcApp.Start();
+        RazorBaseUrl = _razorApp.Start();
 
         PW = await Playwright.CreateAsync();
         Browser = await PW.Chromium.LaunchAsync(new() { Headless = true });
@@ -32,10 +32,20 @@ public class PlaywrightFixture : IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        if (Browser != null)
-            await Browser.CloseAsync();
-        PW?.Dispose();
-        await _mvcApp.DisposeAsync();
-        await _razorApp.DisposeAsync();
+        // Run every step even if an earlier one throws (e.g. after a browser crash), then report the failures.
+        var errors = new List<Exception>();
+        async Task Run(Func<Task> step)
+        {
+            try { await step(); }
+            catch (Exception exception) { errors.Add(exception); }
+        }
+
+        await Run(async () => { if (Browser != null) await Browser.CloseAsync(); });
+        await Run(() => { PW?.Dispose(); return Task.CompletedTask; });
+        await Run(() => _mvcApp.DisposeAsync().AsTask());
+        await Run(() => _razorApp.DisposeAsync().AsTask());
+
+        if (errors.Count > 0)
+            throw new AggregateException("Playwright fixture teardown failed", errors);
     }
 }
