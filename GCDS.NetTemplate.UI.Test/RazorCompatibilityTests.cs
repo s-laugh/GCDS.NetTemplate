@@ -1,25 +1,20 @@
-using Microsoft.Playwright;
+namespace GCDS.NetTemplate.UI.Test;
 
-namespace GCDS.NetTemplate.UI.Test
+/// <summary>
+/// Checks the template works with Razor Pages as well as MVC. Languages are covered by
+/// <see cref="AccessibilityTests"/>, which renders the same layouts through MVC.
+/// </summary>
+[Collection("pw")]
+public class RazorCompatibilityTests(PlaywrightFixture fx) : PageTestBase(fx, fx.RazorBaseUrl)
 {
-    public class RazorCompatibilityTests
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Internal")]
+    [InlineData("/InternalSideNav")]
+    public async Task RazorPage_Should_Render_And_Pass_Accessibility_Check(string path)
     {
-        private static readonly string BasePath = "http://localhost:5120/";
+        await GotoOkAsync(path);
 
-        [Theory]
-        [InlineData("")]
-        [InlineData("Internal")]
-        [InlineData("InternalSideNav")]
-        public async Task RazorPage_Should_Render_WithoutErrors(string url)
-        {
-            using var playwright = await Playwright.CreateAsync();
-            var browser = await playwright.Chromium.LaunchAsync(new() { Headless = true });
-            var page = await browser.NewPageAsync();
-
-            var response = await page.GotoAsync($"{BasePath}{url}", 
-                new() { WaitUntil = WaitUntilState.NetworkIdle });
-            Assert.NotNull(response);
-            Assert.True(response.Ok, $"Failed to load {url}: {response.Status}");
-        }
+        await AssertAccessibleAsync();
     }
 }

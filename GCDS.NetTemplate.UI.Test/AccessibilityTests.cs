@@ -1,30 +1,36 @@
-using Deque.AxeCore.Playwright;
-using Microsoft.Playwright;
-
 namespace GCDS.NetTemplate.UI.Test;
 
 [Collection("pw")]
-public class AccessibilityTests(PlaywrightFixture fx)
+public class AccessibilityTests(PlaywrightFixture fx) : PageTestBase(fx, fx.MvcBaseUrl)
 {
-    private readonly IPage Page = fx.Page;
+    public static readonly string[] Paths =
+    [
+        "/Home/Index",
+        "/Home/Home",
+        "/Home/SideNav",
+        "/Home/Internal",
+        "/Home/AltInternal",
+        "/Home/InternalSideNav",
+        "/Home/InternalSideNav?variant=true",
+        "/Home/AltInternalSideNav",
+    ];
+
+    public static TheoryData<string, string> PathsAndCultures()
+    {
+        var data = new TheoryData<string, string>();
+        foreach (var path in Paths)
+            foreach (var culture in SupportedCultures)
+                data.Add(path, culture);
+        return data;
+    }
 
     [Theory]
-    [InlineData("/Home/Index")]
-    [InlineData("/Home/Home")]
-    [InlineData("/Home/SideNav")]
-    [InlineData("/Home/Internal")]
-    [InlineData("/Home/AltInternal")]
-    [InlineData("/Home/InternalSideNav")]
-    [InlineData("/Home/InternalSideNav?variant=true")]
-    [InlineData("/Home/AltInternalSideNav")]
-    public async Task Component_Should_Pass_Accessibility_Check(string path)
+    [MemberData(nameof(PathsAndCultures))]
+    public async Task Page_Should_Pass_Accessibility_Check(string path, string culture)
     {
-        await Page.GotoAsync(path, new() { WaitUntil = WaitUntilState.NetworkIdle });
+        await GotoOkAsync(WithCulture(path, culture));
 
-        var result = await Page.RunAxe();
-
-        Assert.True(result.Violations.Length == 0,
-            $"Accessibility violations found at {path}:\n{result}");
-
+        Assert.Equal(culture[..2], await Page.Locator("html").GetAttributeAsync("lang"));
+        await AssertAccessibleAsync();
     }
 }
