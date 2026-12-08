@@ -78,5 +78,33 @@ namespace GCDS.NetTemplate.Test.TemplateTests
             dateModified.Text.Should().NotBeNullOrEmpty();
             dateModified.Type.Should().Be(GcdsDateModified.DateModifiedType.version);
         }
+
+        [Theory]
+        [InlineData("1.2.3.4", false, "1.2.3.4")]
+        [InlineData("1.2.3.0", false, "1.2.3")]
+        [InlineData("1.2.0.0", false, "1.2")]
+        [InlineData("1.0.0.0", false, "1")]
+        [InlineData("1.0.3.0", false, "1.0.3")]
+        [InlineData("1.2.3.4", true, "1.2.3.4")]
+        [InlineData("1.2.3.0", true, "1.2.3")]
+        [InlineData("1.2.0.0", true, "1.2")]
+        [InlineData("1.0.0.0", true, "1.0")]
+        [InlineData("0.0.0.0", true, "0.0")]
+        [InlineData("1.0.3.0", true, "1.0.3")]
+        public void InternalApp_FormatVersion_ShouldTrimTrailingZeros(string version, bool alwaysShowMinor, string expected)
+        {
+            InternalApp.FormatVersion(version, alwaysShowMinor).Should().Be(expected);
+        }
+
+        [Theory, AutoNSubstituteData]
+        public void InternalApp_DateModified_ShouldKeepMinorWhenSettingEnabled(TemplateSettings settings, HttpContext context)
+        {
+            // Arrange
+            settings.VersionAlwaysShowMinor = true;
+            // Act
+            var sut = new InternalApp(settings, context);
+            // Assert
+            sut.DateModified.Text.Split('.').Should().HaveCountGreaterThanOrEqualTo(2);
+        }
     }
 }
