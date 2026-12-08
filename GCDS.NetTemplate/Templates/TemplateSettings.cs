@@ -9,6 +9,7 @@
         private const string _gcdsComponentsModulePathDefault = "@gcds-core/components@{0}/dist/gcds/gcds.esm.js";
         private const string _gcdsCssShortcutsPathDefault = "@gcds-core/css-shortcuts@latest/dist/gcds-css-shortcuts.min.css";
         private const bool _splashLoadsDefaultBackgroundImage = true;
+        private const bool _versionAlwaysShowMinor = false;
 
         /// <summary>
         /// root path to the GC Design System web location
@@ -79,5 +80,12 @@
         }
 
         public bool SplashLoadsDefaultBackgroundImage { get; set; } = _splashLoadsDefaultBackgroundImage;
+
+        /// <summary>
+        /// when true, the version displayed by the InternalApp template will always include the major and minor
+        /// numbers, even when the minor is 0 (e.g. "1.0" instead of "1")
+        /// will default to false if not provided
+        /// </summary>
+        public bool VersionAlwaysShowMinor { get; set; } = _versionAlwaysShowMinor;
     }
 }

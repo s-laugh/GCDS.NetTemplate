@@ -31,11 +31,24 @@ namespace GCDS.NetTemplate.Templates
         public GcdsDateModified DateModified { get; set; } = new GcdsDateModified()
         {
             // get the version number of the project that started (implemented this package) and trim any trailing zeros from the version
-            Text = string.Join(".",
-                (FileVersionInfo.GetVersionInfo(Assembly.GetEntryAssembly()?.Location ?? string.Empty).FileVersion ?? string.Empty)
-                .Split('.').Reverse().SkipWhile(s => s == "0").Reverse()),
+            Text = FormatVersion(
+                FileVersionInfo.GetVersionInfo(Assembly.GetEntryAssembly()?.Location ?? string.Empty).FileVersion,
+                settings.VersionAlwaysShowMinor),
             Type = GcdsDateModified.DateModifiedType.version
         };
+
+        /// <summary>
+        /// Trims trailing zero segments from a version string (e.g. "1.2.0.0" becomes "1.2").
+        /// When <paramref name="alwaysShowMinor"/> is true, the major and minor segments are always kept (e.g. "1.0.0.0" becomes "1.0").
+        /// </summary>
+        public static string FormatVersion(string? version, bool alwaysShowMinor = false)
+        {
+            var parts = (version ?? string.Empty).Split('.').ToList();
+            var minParts = alwaysShowMinor ? 2 : 0;
+            while (parts.Count > minParts && parts[^1] == "0")
+                parts.RemoveAt(parts.Count - 1);
+            return string.Join(".", parts);
+        }
 
         public string LangToggleHref { get; set; } = "";
         public override void SetLanguageToggleHref(string href)

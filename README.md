@@ -212,12 +212,14 @@ Add configuration values to your `appsettings.json` to override from the default
     "GcdsComponentsVersion": "latest",
     "GcdsComponentsStylePath": "@gcds-core/components@{0}/dist/gcds/gcds.css",
     "GcdsComponentsModulePath": "@gcds-core/components@{0}/dist/gcds/gcds.esm.js",
-    "GcdsCssShortcutsPath": "@gcds-core/css-shortcuts@latest/dist/gcds-css-shortcuts.min.css"
-    "SplashLoadsDefaultBackgroundImage": true
+    "GcdsCssShortcutsPath": "@gcds-core/css-shortcuts@latest/dist/gcds-css-shortcuts.min.css",
+    "SplashLoadsDefaultBackgroundImage": true,
+    "VersionAlwaysShowMinor": false
 }
 ```
 GcdsComponentsVersion will be injected into `{0}`.
 GcdsCssShortcutsPath has a distinct version it uses directly only.
+VersionAlwaysShowMinor controls the version shown by the `InternalApp` template. Trailing zeros are trimmed by default (`1.0.0.0` displays as `1`); when `true` the major and minor are always shown (`1.0.0.0` displays as `1.0`).
 
 ## Leverage the components
 
